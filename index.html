@@ -159,6 +159,12 @@ details.emap summary{font-size:13px;color:var(--sub);cursor:pointer;margin-botto
 .sbar.broken::after{content:'';position:absolute;top:-2px;bottom:-2px;left:72%;width:6px;background:var(--card);transform:skewX(-20deg)}
 .stat-row .n b{color:var(--ink);font-weight:600}
 .tbadge .heart{color:#ff8a9b}
+.card.wished{background:#fdf0f1;border-color:#f1c4ca}
+@media (prefers-color-scheme: dark){ .card.wished{background:#33232a;border-color:#5a3540} .mcell.c-own{background:#55555f;color:#e8e8ee} }
+.bar.stack{position:relative;display:flex}
+.bar.stack i{background:var(--accent)}
+.bar.stack em{display:block;height:100%;background:#c9c9d2}
+.hold-row.nodrop{grid-template-columns:1fr 92px 32px}
 .legend{font-size:11px;color:var(--sub);display:flex;gap:10px;margin:2px 0 6px}
 .legend i{display:inline-block;width:10px;height:8px;border-radius:2px;background:var(--accent);margin-right:3px;vertical-align:middle}
 .legend i.l{opacity:.35}
@@ -332,7 +338,8 @@ function xCell(label, o = {}){
 function episodeMap(f, ed, s){
   const total = s.total || Math.max(0, ...s.own, ...s.rent, ...s.read);
   if(!total) return '';
-  const cell = n => `<span class="mcell ${cellState(s.own.has(n), s.read.has(n))}" title="${n}">${displayNo(n, ed)}</span>`;
+  const want = ed.wishRange ? parseEd(ed.wishRange, ed).set : new Set();
+  const cell = n => `<span class="mcell ${cellState(s.own.has(n), s.read.has(n))}" title="${n}">${displayNo(n, ed)}${want.has(n) && !s.own.has(n) ? '<span class="mheart">♥</span>' : ''}</span>`;
   const rows = []; const parts = partsOf(ed); const x = ed.extras || {};
   if(parts.length){
     const st = partStarts(parts);
@@ -350,7 +357,7 @@ function episodeMap(f, ed, s){
       rows.push(`<div class="mrow"><span class="mlab">부가</span><span class="mcells">${c}</span></div>`); }
   }
   if(f === 'drama') rows.push(`<div class="mrow"><span class="mlab"></span><span class="mcells">${xCell('아코디온', x.acc)}</span></div>`);
-  const legend = `<div class="mlegend"><span><i class="mcell c-done"></i>소장·${VERB[f]}</span><span><i class="mcell c-own"></i>소장·안 ${f==='drama'?'들음':f==='novel'?'읽음':'봄'}</span><span><i class="mcell c-seen"></i>대여 등으로 ${VERB[f]}</span><span><i class="mcell c-none"></i>미보유</span></div>`;
+  const legend = `<div class="mlegend"><span><i class="mcell c-done"></i>소장·${VERB[f]}</span><span><i class="mcell c-own"></i>소장·안 ${f==='drama'?'들음':f==='novel'?'읽음':'봄'}</span><span><i class="mcell c-seen"></i>${f === 'drama' ? '소장 없이 들음' : '대여 등으로 ' + VERB[f]}</span>${want.size ? '<span><span class="heart">♥</span> 사고 싶음</span>' : ''}<span><i class="mcell c-none"></i>미보유</span></div>`;
   return `<details class="emap" ${total <= 120 ? 'open' : ''}><summary>${f === 'drama' ? '트랙' : '회차'} 지도</summary>${rows.join('')}${legend}</details>`;
 }
 const xFlagText = st => Object.keys(XFLAGS).filter(k => st[k]).map(k => XFLAGS[k]).join(' · ');
@@ -470,6 +477,18 @@ const ui = {tab:'home', homeF: lsGet('homeF', ''), statAxis: lsGet('statAxis', '
 
 /* ===== 공통 표시 ===== */
 const wishOf = w => w.wishF || [];
+function wishItems(w, fmts = FMT_KEYS, withAny = true){
+  const wf = wishOf(w); const whole = [], part = [];
+  for(const f of fmts) if(wf.includes(f)) whole.push(FORMATS[f].label);
+  if(withAny && wf.includes('any')) whole.push('형태 미정');
+  for(const f of fmts){
+    const ed = w.editions?.[f]; if(!ed) continue;
+    if(ed.wishRange){ const s = editionStats(ed); const want = new Set([...parseEd(ed.wishRange, ed).set].filter(n => !s.own.has(n)));
+      if(want.size) part.push(`${FORMATS[f].label} ${formatEd(want, ed)}${partsOf(ed).length && partMode(ed) === 'reset' ? '' : FORMATS[f].unit}`); }
+    if(f === 'drama') for(const e of extrasEntries(ed)) if(e.st.wish && !e.st.own) part.push(e.label);
+  }
+  return {whole, part, any: whole.length + part.length > 0};
+}
 // 형태별 배지: 색 = 보유 상태, 글자 = 형태 + 보유 + 감상. 보고 싶은 형태는 ♥
 function pills(w, st){
   const wf = wishOf(w);
@@ -483,21 +502,29 @@ function pills(w, st){
 }
 function workCard(w, hint=''){
   const st = workStats(w);
-  return `<div class="card" data-act="open" data-id="${esc(w.id)}">${coverEl(w,'thumb')}
-    <div class="body"><div class="t">${esc(w.title)}${wishOf(w).length ? ' <span class="heart">♥</span>' : ''}</div>
+  return `<div class="card ${wishItems(w).any ? 'wished' : ''}" data-act="open" data-id="${esc(w.id)}">${coverEl(w,'thumb')}
+    <div class="body"><div class="t">${esc(w.title)}</div>
     <div class="pills">${pills(w, st) || '<span class="muted">형태 없음</span>'}</div>
     ${hint ? `<div class="hint">${hint}</div>` : ''}</div></div>`;
 }
-function progressCard(w, f){
+function progressCard(w, f, tint = false){
   const ed = w.editions[f], s = editionStats(ed), r = progressOf(s), u = FORMATS[f].unit;
   const big = r.left != null ? (r.left === 0 ? '끝' : `${r.left}<small>${u} 남음</small>`) : `${formatEd(new Set([s.maxRead]), ed)}<small>${u}까지</small>`;
-  return `<div class="card pcard" data-act="open" data-id="${esc(w.id)}">${coverEl(w,'thumb sm')}
+  return `<div class="card pcard ${tint && wishItems(w).any ? 'wished' : ''}" data-act="open" data-id="${esc(w.id)}">${coverEl(w,'thumb sm')}
     <div class="body"><div class="t">${esc(w.title)}</div><div class="muted">${FORMATS[f].label} · ${esc(ed.platform||'')}</div>
       ${r.pct != null ? `<div class="prow"><div class="bar"><i style="width:${r.pct}%"></i></div><span class="pct">${r.pct}%</span></div>` : `<div class="muted" style="font-size:12px">총 ${u} 수를 넣으면 진행도가 보여요</div>`}</div>
     <div class="left"><div class="big">${big}</div><button class="btn small" data-act="plusOne" data-id="${esc(w.id)}" data-f="${f}" data-from="list">＋1</button></div></div>`;
 }
+function unreadCard(w, f){
+  const ed = w.editions[f], s = editionStats(ed), u = FORMATS[f].unit;
+  const base = s.total || s.ownCount || 1; let seen = 0; for(const n of s.own) if(s.read.has(n)) seen++;
+  return `<div class="card pcard ${wishItems(w).any ? 'wished' : ''}" data-act="open" data-id="${esc(w.id)}">${coverEl(w,'thumb sm')}
+    <div class="body"><div class="t">${esc(w.title)}</div><div class="muted">${FORMATS[f].label} · ${esc(ed.platform||'')} · 소장 ${s.ownCount}${s.total ? '/' + s.total : u}</div>
+      <div class="prow"><div class="bar stack"><i style="width:${seen/base*100}%"></i><em style="width:${s.unreadOwned/base*100}%"></em></div></div></div>
+    <div class="left"><div class="big">${s.unreadOwned}<small>${u} ${watchLabel(f, 'none')}</small></div></div></div>`;
+}
 function coverTile(w, badge='', sub=''){
-  return `<div class="tile" data-act="open" data-id="${esc(w.id)}"><div class="tcov">${coverEl(w,'tcover')}${badge ? `<span class="tbadge">${esc(badge).replace('♥', '<span class="heart">♥</span>')}</span>` : ''}${wishOf(w).length ? '<span class="theart">♥</span>' : ''}</div>
+  return `<div class="tile" data-act="open" data-id="${esc(w.id)}"><div class="tcov">${coverEl(w,'tcover')}${badge ? `<span class="tbadge">${esc(badge).replace('♥', '<span class="heart">♥</span>')}</span>` : ''}${wishItems(w).any ? '<span class="theart">♥</span>' : ''}</div>
     <div class="tt">${esc(w.title)}</div>${sub ? `<div class="ts">${esc(sub)}</div>` : ''}</div>`;
 }
 const strip = list => `<div class="strip">${list.map(x => coverTile(x.w, x.badge)).join('')}</div>`;
@@ -533,7 +560,8 @@ function searchWorks(){
       }
     }
     if(ui.fFormats.length && !ui.fFormats.some(f => hasFmt(w, f))) continue;
-    if(ui.fWish){ const wf = wishOf(w); if(!wf.length) continue; if(ui.fFormats.length && !ui.fFormats.some(f => wf.includes(f)) && !wf.includes('any')) continue; }
+    if(ui.fWish){ const wi = wishItems(w, ui.fFormats.length ? ui.fFormats : FMT_KEYS); if(!wi.any) continue;
+      hint = (hint ? hint + ' · ' : '') + [...wi.whole.map(x => '♥ ' + x), ...wi.part.map(x => '♥ ' + x)].join(' · '); }
     if(ui.fTags.length && !ui.fTags.every(t => (w.tags||[]).includes(t))) continue;
     if(ui.fOwn){
       const st = workStats(w, ui.fFormats.length ? ui.fFormats : FMT_KEYS);
@@ -577,17 +605,15 @@ function renderHome(){
   if(!works.length){ $('#view').innerHTML = emptyState(); return; }
   const hf = ui.homeF, fmts = hf ? [hf] : FMT_KEYS;
   const unseen = hf ? UNSEEN[hf] : '안 본';
-  const reading = [], unread = [], wish = [], stale = [];
+  const reading = [], unread = [], wish = [], wishPart = [], stale = [];
   const limit = Date.now() - STALE_DAYS * 864e5;
   for(const w of works){
     const st = workStats(w, fmts);
     for(const f of fmts){ const ed = w.editions?.[f]; if(ed?.watch === 'reading'){ const r = progressOf(st.eds[f]); reading.push({w, f, left: r.left ?? Infinity}); } }
     if(st.unreadOwned) unread.push({w, n: st.unreadOwned, badge:`${unseen} ${st.unreadOwned}`});
-    const wf = wishOf(w); const badges = [];
-    for(const f of fmts) if(wf.includes(f)) badges.push('♥ ' + FORMATS[f].label);
-    if(!hf && wf.includes('any')) badges.push('♥ 형태 미정');
-    if(fmts.includes('drama')) for(const e of extrasEntries(w.editions?.drama)) if(e.st.wish && !e.st.own) badges.push('♥ ' + e.label);
-    if(badges.length) wish.push({w, badge: badges[0] + (badges.length > 1 ? ` 외 ${badges.length - 1}` : '')});
+    const wi = wishItems(w, fmts, !hf); const more = a => a[0] + (a.length > 1 ? ` 외 ${a.length - 1}` : '');
+    if(wi.whole.length) wish.push({w, badge: more(wi.whole)});
+    if(wi.part.length) wishPart.push({w, badge: more(wi.part)});
     for(const f of fmts){ const ed = w.editions?.[f]; if(ed?.serial === 'ongoing' && (!ed.totalUpdated || Date.parse(ed.totalUpdated) < limit)){ stale.push({w, f, d: ed.totalUpdated}); break; } }
   }
   reading.sort((a,b) => a.left - b.left || a.w.title.localeCompare(b.w.title, 'ko'));
@@ -601,7 +627,8 @@ function renderHome(){
     sec(readingTitle, reading.length, '남은 수가 적은 순') +
     (reading.length ? shown.map(x => progressCard(x.w, x.f)).join('') + (reading.length > 5 ? `<button class="btn small" data-act="more" data-k="reading">${showAll ? '접기' : `${reading.length - 5}개 더 보기`}</button>` : '') : `<div class="muted">${hf ? watchLabel(hf, 'reading') : '보는 중'}인 작품이 없어요</div>`) +
     (unread.length ? sec(`사놓고 ${unseen} 작품`, unread.length, '많은 순') + strip(unread) : '') +
-    (wish.length ? sec('<span class="heart">♥</span> 구매 후보', wish.length) + strip(wish) : '') +
+    (wish.length ? sec('<span class="heart">♥</span> 보고 싶은 작품', wish.length, hf ? `${FORMATS[hf].label}로 보고 싶음` : '형태째로') + strip(wish) : '') +
+    (wishPart.length ? sec('<span class="heart">♥</span> 골라 사고 싶은 부분', wishPart.length, '일부 화·부가 콘텐츠') + strip(wishPart) : '') +
     (stale.length ? sec('연재 중 · 총 화수 확인', stale.length) + `<div class="box">${stale.map(x => `<div class="taglist-row" data-act="open" data-id="${esc(x.w.id)}" style="cursor:pointer"><span>${esc(x.w.title)}</span><span class="muted">${FORMATS[x.f].label} · ${x.d ? esc(x.d) + ' 갱신' : '갱신 기록 없음'}</span></div>`).join('')}</div>` : '') +
     tagStats(works, fmts);
   fillCovers();
@@ -649,7 +676,10 @@ function renderLibrary(){
   const sub = w => FMT_KEYS.filter(f => w.editions?.[f]).map(f => FORMATS[f].label).join('·');
   const body = ui.libView === 'grid'
     ? `<div class="grid">${items.map(x => coverTile(x.w, x.badge, sub(x.w))).join('')}</div>`
-    : items.map(x => workCard(x.w, x.badge)).join('');
+    : items.map(x => {
+        if(ui.libSort === 'remain' && x.n) return progressCard(x.w, x.n.f, true);
+        if(ui.libSort === 'unread' && x.n){ const f = ui.libFormat || FMT_KEYS.filter(k => x.w.editions?.[k]).sort((a,b) => editionStats(x.w.editions[b]).unreadOwned - editionStats(x.w.editions[a]).unreadOwned)[0]; return unreadCard(x.w, f); }
+        return workCard(x.w, ui.libSort === 'remain' || ui.libSort === 'unread' ? '' : x.badge); }).join('');
   $('#view').innerHTML = `<div class="grid2">
       <select class="input" id="libFormat"><option value="">모든 형태</option>${FMT_KEYS.map(f => `<option value="${f}" ${ui.libFormat===f?'selected':''}>${FORMATS[f].label}</option>`).join('')}</select>
       <select class="input" id="libPlatform"><option value="">모든 플랫폼</option>${allPlat.map(p => `<option ${ui.libPlatform===p?'selected':''}>${esc(p)}</option>`).join('')}</select></div>
@@ -717,8 +747,7 @@ function renderDetail(id){
       ${parts.length ? `<div class="muted">부 구성: ${parts.map((n, i) => `${i+1}부 ${n}`).join(' · ')} (${partMode(ed) === 'cont' ? '번호 이어짐' : '부마다 1부터'})</div>` : ''}
       <div style="margin-top:6px">소장 ${s.ownCount}${s.total ? '/' + s.total : fm.unit} · ${VERB[f]} ${s.readCount}${s.total ? '/' + s.total + ` (${r.pct}%)` : fm.unit}${r.left && s.readCount ? ` · <b>${r.left}${fm.unit} 남음</b>` : ''}</div>
       ${episodeMap(f, ed, s)}
-      ${(ed.holdings||[]).map(h => `<div class="ed">${HOLD_TYPE[h.type]||''} ${esc(formatEd(parseEd(h.range, ed).set, ed) || h.range)} · ${esc(h.platform||'')}</div>`).join('')}
-      ${ed.read ? `<div class="ed">${RANGE_LABEL[f]}: ${esc(formatEd(parseEd(ed.read, ed).set, ed))}</div>` : ''}
+      ${new Set((ed.holdings||[]).map(h => h.platform)).size > 1 ? `<div class="ed">플랫폼: ${(ed.holdings||[]).map(h => `${esc(h.platform||'')} ${esc(formatEd(parseEd(h.range, ed).set, ed))}`).join(' · ')}</div>` : ''}
       ${s.unreadOwned ? `<div class="hint">${UNSEEN[f]} 소장분 ${s.unreadOwned}${fm.unit}</div>` : ''}
       <div class="row" style="margin-top:8px"><button class="btn small" data-act="plusOne" data-id="${esc(w.id)}" data-f="${f}">＋1${fm.unit} ${VERB[f]}</button></div></div>`;
   }).join('');
@@ -753,7 +782,7 @@ function startEdit(id){
   for(const f of FMT_KEYS){ d.editions[f] = {...blankEdition(f), ...(d.editions[f] || {})}; }
   const ed = d.editions.drama; ed.extras ||= {}; ed.parts ||= [];
   // 범위는 부 구성이 있으면 'n부' 표기로 보여준다
-  for(const f of FMT_KEYS){ const e = d.editions[f]; if(partsOf(e).length){ e.read = formatEd(parseEd(e.read, e).set, e); e.holdings = (e.holdings||[]).map(h => ({...h, range: formatEd(parseEd(h.range, e).set, e) || h.range})); } }
+  for(const f of FMT_KEYS){ const e = d.editions[f]; if(partsOf(e).length){ e.read = formatEd(parseEd(e.read, e).set, e); if(e.wishRange) e.wishRange = formatEd(parseEd(e.wishRange, e).set, e); e.holdings = (e.holdings||[]).map(h => ({...h, range: formatEd(parseEd(h.range, e).set, e) || h.range})); } }
   const ps = peopleOf(d);
   d._people = ps.filter(x => !x.sub).map(x => ({name: x.p.name, role: x.role}));
   d._subVoices = ps.filter(x => x.sub).map(x => x.p.name).join(', ');
@@ -788,7 +817,7 @@ function renderEdit(){
   const edForms = FMT_KEYS.map(f => {
     const ed = d.editions[f], fm = FORMATS[f], on = d._enabled[f];
     const s = editionStats(ed); const hasParts = partsOf(ed).length > 0;
-    const bad = [...parseEd(ed.read, ed).bad, ...(ed.holdings||[]).flatMap(h => parseEd(h.range, ed).bad)];
+    const bad = [...parseEd(ed.read, ed).bad, ...parseEd(ed.wishRange, ed).bad, ...(ed.holdings||[]).flatMap(h => parseEd(h.range, ed).bad)];
     const ph = hasParts ? (partMode(ed) === 'cont' ? `1부, 2부 ${partsOf(ed)[0]+1}-${partsOf(ed)[0]+3}` : '1부, 2부 1-3') : '1-50';
     return `<div class="edbox"><h4><label><input type="checkbox" data-en="${f}" ${on?'checked':''}> ${fm.label}</label>${on ? `<span class="muted" style="font-size:12px" id="edStat-${f}">${OWN_LABEL[s.status]} · 소장 ${s.ownCount} · ${VERB[f]} ${s.readCount}</span>` : ''}</h4>
       ${on ? `<div class="grid2">
@@ -800,12 +829,13 @@ function renderEdit(){
           <select class="input" id="partMode" style="width:150px" data-prev="${partMode(ed)}"><option value="reset" ${partMode(ed)==='reset'?'selected':''}>부마다 1부터</option><option value="cont" ${partMode(ed)==='cont'?'selected':''}>번호 이어짐</option></select></div>` : ''}
         <label class="f">${RANGE_LABEL[f]} (예: ${ph})</label><input class="input" data-ef="${f}" data-k="read" value="${esc(ed.read)}" placeholder="${ph}">
         <label class="f">보유 구간</label>
-        <div id="holds-${f}">${(ed.holdings||[]).map((h, i) => `<div class="hold-row" data-hf="${f}" data-i="${i}">
+        <div id="holds-${f}">${(ed.holdings||[]).map((h, i) => `<div class="hold-row ${f === 'drama' ? 'nodrop' : ''}" data-hf="${f}" data-i="${i}">
             <input class="input" data-hk="range" value="${esc(h.range)}" placeholder="${ph}">
-            <select class="input" data-hk="type">${Object.entries(HOLD_TYPE).map(([k,l]) => `<option value="${k}" ${h.type===k?'selected':''}>${l}</option>`).join('')}</select>
+            ${f === 'drama' ? '<input type="hidden" data-hk="type" value="own">' : `<select class="input" data-hk="type">${Object.entries(HOLD_TYPE).map(([k,l]) => `<option value="${k}" ${h.type===k?'selected':''}>${l}</option>`).join('')}</select>`}
             <select class="input" data-hk="platform">${platformOptions(f, h.platform)}</select>
             <button class="iconbtn" data-act="delHold" data-f="${f}" data-i="${i}">✕</button></div>`).join('')}</div>
         <div class="row"><button class="btn small" data-act="addHold" data-f="${f}">＋ 구간</button><button class="btn small" data-act="fullOwn" data-f="${f}">전체 소장으로</button></div>
+        <label class="f"><span class="heart">♥</span> 골라 사고 싶은 범위 (일부만 사고 싶을 때, 예: ${ph})</label><input class="input" data-ef="${f}" data-k="wishRange" value="${esc(ed.wishRange || '')}" placeholder="비워 두면 없음">
         <div class="warntext" id="edBad-${f}">${bad.length ? `이해하지 못한 범위: ${esc(bad.join(', '))}` : ''}</div>
         ${f === 'drama' ? `<label class="f">부가 콘텐츠</label><div id="extrasBox">${extrasHTML(ed)}</div>` : ''}` : ''}</div>`;
   }).join('');
@@ -816,7 +846,7 @@ function renderEdit(){
     <label class="f">표지</label><div class="row" style="align-items:flex-end">${coverPreview}
       <div class="row"><button class="btn small" data-act="pickCover">이미지 선택</button>${(d.hasImg || ui.draftCover?.url) && ui.draftCover !== 'remove' ? '<button class="btn small danger" data-act="removeCover">삭제</button>' : ''}</div></div>
     <input type="file" id="coverFile" accept="image/*" hidden>
-    <label class="f">♥ 보고 싶은 형태 (할인 시 구매 후보, 등록 안 한 형태도 가능)</label>
+    <label class="f"><span class="heart">♥</span> 형태째로 보고 싶음 (등록 안 한 형태도 가능. 일부만 사고 싶으면 아래 형태별 정보에서)</label>
     <div class="chips">${FMT_KEYS.map(f => `<span class="chip ${d.wishF.includes(f)?'on':''}" data-act="wishToggle" data-f="${f}">♥ ${FORMATS[f].label}</span>`).join('')}${d.wishF.includes('any') ? '<span class="chip on" data-act="wishToggle" data-f="any">♥ 형태 미정<span class="x">✕</span></span>' : ''}</div>
     <label class="f">장르</label><div class="chips">${genres.map(t => `<span class="chip ${d.tags.includes(t.id)?'on':''}" data-act="toggleTag" data-id="${t.id}">${esc(t.name)}</span>`).join('')}</div>
     <label class="f">요소 · 키워드</label>
@@ -860,7 +890,7 @@ function renderEdit(){
   $('#panel').addEventListener('change', e => {
     if(e.target.id === 'partMode'){ const sel = e.target; readForm(); const ed = d.editions.drama;
       const old = {...ed, partMode: sel.dataset.prev}; const conv = v => { const r = parseEd(v, old); return r.bad.length ? v : formatEd(r.set, ed); };
-      const ri = $('[data-ef="drama"][data-k="read"]'); if(ri) ri.value = conv(ri.value);
+      const ri = $('[data-ef="drama"][data-k="read"]'); if(ri) ri.value = conv(ri.value); const wr = $('[data-ef="drama"][data-k="wishRange"]'); if(wr) wr.value = conv(wr.value);
       $$('.hold-row[data-hf="drama"] [data-hk="range"]').forEach(i => { i.value = conv(i.value); });
       const ph = sel.value === 'cont' && partsOf(ed).length ? `1부, 2부 ${partsOf(ed)[0]+1}-${partsOf(ed)[0]+3}` : '1부, 2부 1-3';
       if(ri) ri.placeholder = ph; ri?.previousElementSibling && (ri.previousElementSibling.textContent = `${RANGE_LABEL.drama} (예: ${ph})`);
@@ -874,7 +904,7 @@ function updateEdStats(){
     const st = $('#edStat-' + f); if(!st) continue;
     const ed = ui.draft.editions[f]; const s = editionStats(ed);
     st.textContent = `${OWN_LABEL[s.status]} · 소장 ${s.ownCount} · ${VERB[f]} ${s.readCount}`;
-    const bad = [...parseEd(ed.read, ed).bad, ...(ed.holdings||[]).flatMap(h => parseEd(h.range, ed).bad)];
+    const bad = [...parseEd(ed.read, ed).bad, ...parseEd(ed.wishRange, ed).bad, ...(ed.holdings||[]).flatMap(h => parseEd(h.range, ed).bad)];
     $('#edBad-' + f).textContent = bad.length ? '이해하지 못한 범위: ' + bad.join(', ') : '';
   }
 }
@@ -917,7 +947,7 @@ async function saveWork(){
   if(!d.title){ toast('제목을 입력해 주세요'); return; }
   // 이해하지 못한 범위가 있으면 저장하지 않는다 (입력이 사라지지 않도록)
   for(const f of FMT_KEYS){ if(!d._enabled[f]) continue; const ed = d.editions[f];
-    const bad = [...parseEd(ed.read, ed).bad, ...(ed.holdings||[]).flatMap(h => parseEd(h.range, ed).bad)];
+    const bad = [...parseEd(ed.read, ed).bad, ...parseEd(ed.wishRange, ed).bad, ...(ed.holdings||[]).flatMap(h => parseEd(h.range, ed).bad)];
     if(bad.length){ toast(`${FORMATS[f].label}: 이해하지 못한 범위 '${bad[0]}'`); return; } }
   const dup = live(data.works).find(w => w.id !== d.id && norm(w.title) === norm(d.title));
   if(dup && !confirm(`'${dup.title}'이(가) 이미 있어요. 그래도 저장할까요?`)) return;
@@ -930,6 +960,7 @@ async function saveWork(){
     const origTotal = orig?.editions?.[f]?.total;
     if(ed.total !== '' && String(ed.total) !== String(origTotal ?? '')) ed.totalUpdated = today();
     ed.read = ed.read ? formatSet(parseEd(ed.read, ed).set) : '';
+    ed.wishRange = ed.wishRange ? formatSet(parseEd(ed.wishRange, ed).set) : '';
     ed.holdings = (ed.holdings||[]).filter(h => h.range).map(h => ({...h, range: formatSet(parseEd(h.range, ed).set)}));
     if(ed.read && ed.watch === 'none') ed.watch = 'reading';
     if(ed.total && ed.read && parseRange(ed.read).set.size >= ed.total && ed.watch !== 'done') ed.watch = 'done';
