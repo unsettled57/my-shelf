@@ -101,7 +101,7 @@ details.axis summary{cursor:pointer;font-size:14px}
 .pill.part{background:rgba(183,121,31,.15);color:var(--warn)}
 .pill.rent{border-color:var(--line);color:var(--sub)}
 .pill.none{border:1px dashed var(--line);color:var(--sub)}
-.heart{color:var(--bad)}
+.heart{color:var(--accent)}
 .card{align-items:center}
 .thumb{width:48px;height:66px;font-size:18px}
 .thumb.sm{width:42px;height:58px;font-size:16px}
@@ -118,13 +118,13 @@ details.axis summary{cursor:pointer;font-size:14px}
 .tcov{position:relative}
 .tcover{width:100%;aspect-ratio:3/4;border-radius:10px;object-fit:cover;background:var(--accent-soft);display:flex;align-items:center;justify-content:center;color:var(--accent);font-weight:700;font-size:26px}
 .tbadge{position:absolute;left:4px;bottom:4px;background:rgba(0,0,0,.68);color:#fff;font-size:11px;padding:1px 6px;border-radius:6px;max-width:calc(100% - 8px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.theart{position:absolute;right:5px;top:3px;color:#e0566b;text-shadow:0 0 2px #fff,0 0 2px #fff;font-size:14px}
+.theart{position:absolute;right:5px;top:3px;color:var(--accent);text-shadow:0 0 2px #fff,0 0 2px #fff;font-size:14px}
 .tt{font-size:13px;margin-top:5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .ts{font-size:11px;color:var(--sub);margin-top:1px}
 .sec h2 .muted{font-weight:400}
 .taglist-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);gap:6px}
 .taglist-row:last-child{border-bottom:0}
-.pill.wish{border:1px dashed var(--bad);color:var(--bad)}
+.pill.cart{background:var(--accent);color:#fff}
 .xgrid{display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-items:center}
 .xgrid .xl{font-size:13px}
 .xgrid .xl small{color:var(--sub);font-size:11px}
@@ -146,7 +146,7 @@ details.axis summary{cursor:pointer;font-size:14px}
 .mcell.c-own{background:#c9c9d2;color:#44444c}
 .mcell.c-seen{border:1.5px solid var(--accent);color:var(--accent);background:var(--accent-soft)}
 .mcell.c-none{border:1px dashed #a9a9b4;color:var(--sub)}
-.mheart{position:absolute;top:-6px;right:-4px;font-size:10px;color:var(--bad)}
+.mheart{position:absolute;top:-6px;right:-4px;font-size:10px;color:var(--accent);text-shadow:0 0 2px #fff,0 0 2px #fff}
 .mlegend{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11px;color:var(--sub);margin-top:8px}
 .mlegend .mcell{min-width:14px;height:12px;padding:0;vertical-align:middle;margin-right:3px}
 details.emap{margin-top:8px}
@@ -155,16 +155,21 @@ details.emap summary{font-size:13px;color:var(--sub);cursor:pointer;margin-botto
 .xitem{display:inline-flex;align-items:center;gap:3px}
 .xitem .mcell{height:28px;cursor:pointer}
 .xheart{font-size:17px;color:#d0d0d8;cursor:pointer;padding:0 2px}
-.xheart.on{color:var(--bad)}
+.xheart.on{color:var(--accent)}
 .sbar.broken::after{content:'';position:absolute;top:-2px;bottom:-2px;left:72%;width:6px;background:var(--card);transform:skewX(-20deg)}
 .stat-row .n b{color:var(--ink);font-weight:600}
-.tbadge .heart{color:#ff8a9b}
-.card.wished{background:#fdf0f1;border-color:#f1c4ca}
-@media (prefers-color-scheme: dark){ .card.wished{background:#33232a;border-color:#5a3540} .mcell.c-own{background:#55555f;color:#e8e8ee} }
+.tbadge .heart{color:#c4c4ff}
+.tcart{position:absolute;left:4px;top:4px;background:var(--accent);color:#fff;font-size:10px;padding:1px 6px;border-radius:6px}
+.card.wished{background:#f3f1fd;border-color:#d6d0f5;box-shadow:inset 4px 0 0 var(--accent)}
+@media (prefers-color-scheme: dark){ .card.wished{background:#25233a;border-color:#423c6a} .mcell.c-own{background:#55555f;color:#e8e8ee} }
 .bar.stack{position:relative;display:flex}
 .bar.stack i{background:var(--accent)}
 .bar.stack em{display:block;height:100%;background:#c9c9d2}
 .hold-row.nodrop{grid-template-columns:1fr 92px 32px}
+.filterbox{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:4px 12px 8px;margin:4px 0}
+.filterbox .f{margin-top:8px}
+.listbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0}
+.listbar select{width:auto;padding:6px 10px;font-size:13px}
 .legend{font-size:11px;color:var(--sub);display:flex;gap:10px;margin:2px 0 6px}
 .legend i{display:inline-block;width:10px;height:8px;border-radius:2px;background:var(--accent);margin-right:3px;vertical-align:middle}
 .legend i.l{opacity:.35}
@@ -214,6 +219,7 @@ const WATCH_F = {
 const VERB = {webtoon:'봄', novel:'읽음', drama:'들음'};
 const UNSEEN = {webtoon:'안 본', novel:'안 읽은', drama:'안 들은'};
 const RANGE_LABEL = {webtoon:'본 범위', novel:'읽은 범위', drama:'들은 범위'};
+const unitOf = (f, ed) => f === 'drama' ? '트랙' : (ed?.unit === '권' ? '권' : '화');
 const watchLabel = (f, k) => WATCH_F[f][k || 'none'];
 const OWN_LABEL = {full:'전체 소장', part:'일부 소장', rent:'대여·기다무', none:'미보유'};
 const OWN_SHORT = {full:'소장', part:'일부', rent:'대여', none:'미보유'};
@@ -473,7 +479,7 @@ async function fillCovers(root=document){
 function coverEl(w, cls){ return `<div class="${cls}" data-cover="${esc(w.id)}">${esc((w.title||'?').trim().charAt(0))}</div>`; }
 
 /* ===== 상태 ===== */
-const ui = {tab:'home', homeF: lsGet('homeF', ''), statAxis: lsGet('statAxis', '공 속성'), libView:'grid', q:'', fFormats:[], fOwn:'', fWish:false, fTags:[], libFormat:'', libPlatform:'', libSort:'title', draft:null, draftCover:null};
+const ui = {tab:'home', homeF: lsGet('homeF', ''), statAxis: lsGet('statAxis', '공 속성'), libView: lsGet('libView', 'grid'), sView: lsGet('sView', 'list'), sSort: lsGet('sSort', 'title'), q:'', fCart:false, fAdvOpen:false, fFormats:[], fOwn:'', fWish:false, fTags:[], libFormat:'', libPlatform:'', libSort: lsGet('libSort', 'title'), draft:null, draftCover:null};
 
 /* ===== 공통 표시 ===== */
 const wishOf = w => w.wishF || [];
@@ -484,7 +490,7 @@ function wishItems(w, fmts = FMT_KEYS, withAny = true){
   for(const f of fmts){
     const ed = w.editions?.[f]; if(!ed) continue;
     if(ed.wishRange){ const s = editionStats(ed); const want = new Set([...parseEd(ed.wishRange, ed).set].filter(n => !s.own.has(n)));
-      if(want.size) part.push(`${FORMATS[f].label} ${formatEd(want, ed)}${partsOf(ed).length && partMode(ed) === 'reset' ? '' : FORMATS[f].unit}`); }
+      if(want.size) part.push(`${FORMATS[f].label} ${formatEd(want, ed)}${partsOf(ed).length && partMode(ed) === 'reset' ? '' : unitOf(f, ed)}`); }
     if(f === 'drama') for(const e of extrasEntries(ed)) if(e.st.wish && !e.st.own) part.push(e.label);
   }
   return {whole, part, any: whole.length + part.length > 0};
@@ -494,7 +500,7 @@ function pills(w, st){
   const wf = wishOf(w);
   return FMT_KEYS.filter(f => hasFmt(w, f)).map(f => {
     const ed = w.editions?.[f];
-    if(!ed) return `<span class="pill wish">♥ ${FORMATS[f].label}</span>`;
+    if(!ed) return `<span class="pill none">♥ ${FORMATS[f].label} 미보유</span>`;
     const s = st.eds[f], r = progressOf(s);
     const watch = ed.watch === 'done' ? watchLabel(f, 'done') : ed.watch === 'reading' ? (r.pct != null ? r.pct + '%' : watchLabel(f, 'reading')) : '';
     return `<span class="pill ${s.status}">${wf.includes(f) ? '♥ ' : ''}${FORMATS[f].label} ${OWN_SHORT[s.status]}${watch ? ' · ' + watch : ''}</span>`;
@@ -504,11 +510,11 @@ function workCard(w, hint=''){
   const st = workStats(w);
   return `<div class="card ${wishItems(w).any ? 'wished' : ''}" data-act="open" data-id="${esc(w.id)}">${coverEl(w,'thumb')}
     <div class="body"><div class="t">${esc(w.title)}</div>
-    <div class="pills">${pills(w, st) || '<span class="muted">형태 없음</span>'}</div>
+    <div class="pills">${w.cart ? '<span class="pill cart">장바구니</span>' : ''}${pills(w, st) || '<span class="muted">형태 없음</span>'}</div>
     ${hint ? `<div class="hint">${hint}</div>` : ''}</div></div>`;
 }
 function progressCard(w, f, tint = false){
-  const ed = w.editions[f], s = editionStats(ed), r = progressOf(s), u = FORMATS[f].unit;
+  const ed = w.editions[f], s = editionStats(ed), r = progressOf(s), u = unitOf(f, ed);
   const big = r.left != null ? (r.left === 0 ? '끝' : `${r.left}<small>${u} 남음</small>`) : `${formatEd(new Set([s.maxRead]), ed)}<small>${u}까지</small>`;
   return `<div class="card pcard ${tint && wishItems(w).any ? 'wished' : ''}" data-act="open" data-id="${esc(w.id)}">${coverEl(w,'thumb sm')}
     <div class="body"><div class="t">${esc(w.title)}</div><div class="muted">${FORMATS[f].label} · ${esc(ed.platform||'')}</div>
@@ -516,7 +522,7 @@ function progressCard(w, f, tint = false){
     <div class="left"><div class="big">${big}</div><button class="btn small" data-act="plusOne" data-id="${esc(w.id)}" data-f="${f}" data-from="list">＋1</button></div></div>`;
 }
 function unreadCard(w, f){
-  const ed = w.editions[f], s = editionStats(ed), u = FORMATS[f].unit;
+  const ed = w.editions[f], s = editionStats(ed), u = unitOf(f, ed);
   const base = s.total || s.ownCount || 1; let seen = 0; for(const n of s.own) if(s.read.has(n)) seen++;
   return `<div class="card pcard ${wishItems(w).any ? 'wished' : ''}" data-act="open" data-id="${esc(w.id)}">${coverEl(w,'thumb sm')}
     <div class="body"><div class="t">${esc(w.title)}</div><div class="muted">${FORMATS[f].label} · ${esc(ed.platform||'')} · 소장 ${s.ownCount}${s.total ? '/' + s.total : u}</div>
@@ -524,7 +530,7 @@ function unreadCard(w, f){
     <div class="left"><div class="big">${s.unreadOwned}<small>${u} ${watchLabel(f, 'none')}</small></div></div></div>`;
 }
 function coverTile(w, badge='', sub=''){
-  return `<div class="tile" data-act="open" data-id="${esc(w.id)}"><div class="tcov">${coverEl(w,'tcover')}${badge ? `<span class="tbadge">${esc(badge).replace('♥', '<span class="heart">♥</span>')}</span>` : ''}${wishItems(w).any ? '<span class="theart">♥</span>' : ''}</div>
+  return `<div class="tile" data-act="open" data-id="${esc(w.id)}"><div class="tcov">${coverEl(w,'tcover')}${badge ? `<span class="tbadge">${esc(badge).replace('♥', '<span class="heart">♥</span>')}</span>` : ''}${w.cart ? '<span class="tcart">장바구니</span>' : ''}${wishItems(w).any ? '<span class="theart">♥</span>' : ''}</div>
     <div class="tt">${esc(w.title)}</div>${sub ? `<div class="ts">${esc(sub)}</div>` : ''}</div>`;
 }
 const strip = list => `<div class="strip">${list.map(x => coverTile(x.w, x.badge)).join('')}</div>`;
@@ -562,6 +568,7 @@ function searchWorks(){
     if(ui.fFormats.length && !ui.fFormats.some(f => hasFmt(w, f))) continue;
     if(ui.fWish){ const wi = wishItems(w, ui.fFormats.length ? ui.fFormats : FMT_KEYS); if(!wi.any) continue;
       hint = (hint ? hint + ' · ' : '') + [...wi.whole.map(x => '♥ ' + x), ...wi.part.map(x => '♥ ' + x)].join(' · '); }
+    if(ui.fCart && !w.cart) continue;
     if(ui.fTags.length && !ui.fTags.every(t => (w.tags||[]).includes(t))) continue;
     if(ui.fOwn){
       const st = workStats(w, ui.fFormats.length ? ui.fFormats : FMT_KEYS);
@@ -580,23 +587,31 @@ function renderSearch(){
   const v = $('#view');
   if(!live(data.works).length){ v.innerHTML = emptyState(); return; }
   const ownOpts = [['','전체'],['own','소장 있음'],['unread','안 본 소장분'],['none','미보유']];
+  const nAdv = (ui.fOwn ? 1 : 0) + ui.fTags.length;
+  const any = ui.q || ui.fFormats.length || ui.fOwn || ui.fWish || ui.fCart || ui.fTags.length;
   v.innerHTML = `
     <input id="q" class="input search" type="search" placeholder="제목·초성·별칭·작가·성우·태그·NG" value="${esc(ui.q)}" autocomplete="off">
     <div class="chips">${FMT_KEYS.map(f => `<span class="chip ${ui.fFormats.includes(f)?'on':''}" data-act="fFormat" data-f="${f}">${FORMATS[f].label}</span>`).join('')}
-      <span class="chip ${ui.fWish?'on':''}" data-act="fWish">♥ 보고싶음</span></div>
-    <div class="chips">${ownOpts.map(([k,l]) => `<span class="chip ${ui.fOwn===k?'on':''}" data-act="fOwn" data-k="${k}">${l}</span>`).join('')}</div>
-    <div class="chips"><span class="chip" data-act="tagPicker">＃ 태그로 찾기${ui.fTags.length ? ` (${ui.fTags.length})` : ''}</span>
-      ${ui.fTags.map(id => { const t = tagById(id); return t ? `<span class="chip on" data-act="fTagRemove" data-id="${id}">${esc(t.name)}<span class="x">✕</span></span>` : ''; }).join('')}
-      ${(ui.q || ui.fFormats.length || ui.fOwn || ui.fWish || ui.fTags.length) ? '<span class="chip" data-act="fReset">초기화</span>' : ''}</div>
+      <span class="chip ${ui.fWish?'on':''}" data-act="fWish">♥ 보고싶음</span><span class="chip ${ui.fCart?'on':''}" data-act="fCart">장바구니</span>
+      <span class="chip ${ui.fAdvOpen || nAdv ? 'on' : ''}" data-act="fAdv">필터${nAdv ? ` ${nAdv}` : ''} ${ui.fAdvOpen ? '▴' : '▾'}</span>
+      ${any ? '<span class="chip" data-act="fReset">초기화</span>' : ''}</div>
+    ${ui.fAdvOpen ? `<div class="filterbox">
+      <label class="f">보유 상태</label><div class="chips" style="margin:4px 0">${ownOpts.map(([k,l]) => `<span class="chip small ${ui.fOwn===k?'on':''}" data-act="fOwn" data-k="${k}">${l}</span>`).join('')}</div>
+      <label class="f">태그 (모두 가진 작품만)</label><div class="chips" style="margin:4px 0"><span class="chip small" data-act="tagPicker">＃ 태그 고르기</span>
+        ${ui.fTags.map(id => { const t = tagById(id); return t ? `<span class="chip small on" data-act="fTagRemove" data-id="${id}">${esc(t.name)}<span class="x">✕</span></span>` : ''; }).join('')}</div></div>`
+      : (nAdv ? `<div class="chips" style="margin-top:0">${ui.fOwn ? `<span class="chip small on" data-act="fOwn" data-k="">${ownOpts.find(o => o[0] === ui.fOwn)[1]}<span class="x">✕</span></span>` : ''}${ui.fTags.map(id => { const t = tagById(id); return t ? `<span class="chip small on" data-act="fTagRemove" data-id="${id}">${esc(t.name)}<span class="x">✕</span></span>` : ''; }).join('')}</div>` : '')}
     <div id="results"></div>`;
   const q = $('#q');
   q.addEventListener('input', () => { ui.q = q.value; renderResults(); });
   renderResults();
 }
 function renderResults(){
-  const r = searchWorks();
-  $('#results').innerHTML = `<div class="muted">${r.length}개 작품</div>` + (r.map(x => workCard(x.w, x.hint)).join('') || '<div class="empty">조건에 맞는 작품이 없어요</div>');
-  fillCovers($('#results'));
+  const fmts = ui.fFormats.length ? ui.fFormats : FMT_KEYS; const oneF = ui.fFormats.length === 1 ? ui.fFormats[0] : '';
+  const items = arrange(searchWorks(), ui.sSort, fmts, oneF);
+  const box = $('#results');
+  box.innerHTML = listBar(items.length, 'sSort', 'sView') + listHTML(items, ui.sSort, ui.sView, oneF);
+  bindListBar(box, renderResults);
+  fillCovers(box);
 }
 
 /* ===== 홈 ===== */
@@ -605,15 +620,15 @@ function renderHome(){
   if(!works.length){ $('#view').innerHTML = emptyState(); return; }
   const hf = ui.homeF, fmts = hf ? [hf] : FMT_KEYS;
   const unseen = hf ? UNSEEN[hf] : '안 본';
-  const reading = [], unread = [], wish = [], wishPart = [], stale = [];
+  const reading = [], unread = [], cart = [], wish = [], wishPart = [], stale = [];
   const limit = Date.now() - STALE_DAYS * 864e5;
   for(const w of works){
     const st = workStats(w, fmts);
     for(const f of fmts){ const ed = w.editions?.[f]; if(ed?.watch === 'reading'){ const r = progressOf(st.eds[f]); reading.push({w, f, left: r.left ?? Infinity}); } }
     if(st.unreadOwned) unread.push({w, n: st.unreadOwned, badge:`${unseen} ${st.unreadOwned}`});
     const wi = wishItems(w, fmts, !hf); const more = a => a[0] + (a.length > 1 ? ` 외 ${a.length - 1}` : '');
-    if(wi.whole.length) wish.push({w, badge: more(wi.whole)});
-    if(wi.part.length) wishPart.push({w, badge: more(wi.part)});
+    if(w.cart){ const all = [...wi.whole, ...wi.part]; if(!hf || all.length || hasFmt(w, hf)) cart.push({w, badge: all.length ? more(all) : ''}); }
+    else { if(wi.whole.length) wish.push({w, badge: more(wi.whole)}); if(wi.part.length) wishPart.push({w, badge: more(wi.part)}); }
     for(const f of fmts){ const ed = w.editions?.[f]; if(ed?.serial === 'ongoing' && (!ed.totalUpdated || Date.parse(ed.totalUpdated) < limit)){ stale.push({w, f, d: ed.totalUpdated}); break; } }
   }
   reading.sort((a,b) => a.left - b.left || a.w.title.localeCompare(b.w.title, 'ko'));
@@ -627,6 +642,7 @@ function renderHome(){
     sec(readingTitle, reading.length, '남은 수가 적은 순') +
     (reading.length ? shown.map(x => progressCard(x.w, x.f)).join('') + (reading.length > 5 ? `<button class="btn small" data-act="more" data-k="reading">${showAll ? '접기' : `${reading.length - 5}개 더 보기`}</button>` : '') : `<div class="muted">${hf ? watchLabel(hf, 'reading') : '보는 중'}인 작품이 없어요</div>`) +
     (unread.length ? sec(`사놓고 ${unseen} 작품`, unread.length, '많은 순') + strip(unread) : '') +
+    (cart.length ? sec('장바구니', cart.length, '먼저 살 작품') + strip(cart) : '') +
     (wish.length ? sec('<span class="heart">♥</span> 보고 싶은 작품', wish.length, hf ? `${FORMATS[hf].label}로 보고 싶음` : '형태째로') + strip(wish) : '') +
     (wishPart.length ? sec('<span class="heart">♥</span> 골라 사고 싶은 부분', wishPart.length, '일부 화·부가 콘텐츠') + strip(wishPart) : '') +
     (stale.length ? sec('연재 중 · 총 화수 확인', stale.length) + `<div class="box">${stale.map(x => `<div class="taglist-row" data-act="open" data-id="${esc(x.w.id)}" style="cursor:pointer"><span>${esc(x.w.title)}</span><span class="muted">${FORMATS[x.f].label} · ${x.d ? esc(x.d) + ' 갱신' : '갱신 기록 없음'}</span></div>`).join('')}</div>` : '') +
@@ -656,39 +672,57 @@ function tagStats(works, fmts){
     ${rows.length > 8 ? `<button class="btn small" data-act="more" data-k="stat">${open ? '접기' : `${rows.length - 8}개 더 보기`}</button>` : ''}</div>`;
 }
 
+/* ===== 목록 정렬·보기 (검색·서재 공용) ===== */
+const SORTS = [['title','제목순'],['remain','엔딩 가까운 순'],['unread','안 본 소장분 많은 순'],['updated','최근 수정'],['wish','장바구니·보고싶음 먼저']];
+function arrange(entries, sort, fmts, oneF){
+  const byTitle = (a,b) => (a.rank||0) - (b.rank||0) || a.w.title.localeCompare(b.w.title, 'ko');
+  let items = entries.map(x => ({...x, badge:''}));
+  if(sort === 'updated') items.sort((a,b) => b.w.updatedAt - a.w.updatedAt);
+  else if(sort === 'remain'){
+    items = items.map(x => { const n = nearestEnd(x.w, fmts); return {...x, n, badge: n ? (n.left === Infinity ? watchLabel(n.f, 'reading') : `${n.left}${unitOf(n.f, x.w.editions[n.f])} 남음`) : ''}; });
+    items.sort((a,b) => (a.n ? a.n.left : 1e9 + 1) - (b.n ? b.n.left : 1e9 + 1) || byTitle(a,b));
+  } else if(sort === 'unread'){
+    items = items.map(x => { const n = workStats(x.w, fmts).unreadOwned; return {...x, n, badge: n ? `${oneF ? UNSEEN[oneF] : '안 본'} ${n}${oneF ? unitOf(oneF, x.w.editions[oneF]) : ''}` : ''}; });
+    items.sort((a,b) => b.n - a.n || byTitle(a,b));
+  } else if(sort === 'wish'){
+    const score = w => w.cart ? 0 : wishItems(w, fmts).any ? 1 : 2;
+    items.sort((a,b) => score(a.w) - score(b.w) || byTitle(a,b));
+  } else items.sort(byTitle);
+  return items;
+}
+function listHTML(items, sort, view, oneF){
+  if(!items.length) return '<div class="empty">조건에 맞는 작품이 없어요</div>';
+  const sub = w => FMT_KEYS.filter(f => w.editions?.[f]).map(f => FORMATS[f].label).join('·');
+  if(view === 'grid') return `<div class="grid">${items.map(x => coverTile(x.w, x.badge, sub(x.w))).join('')}</div>`;
+  return items.map(x => {
+    if(sort === 'remain' && x.n) return progressCard(x.w, x.n.f, true);
+    if(sort === 'unread' && x.n){ const f = oneF || FMT_KEYS.filter(k => x.w.editions?.[k]).sort((a,b) => editionStats(x.w.editions[b]).unreadOwned - editionStats(x.w.editions[a]).unreadOwned)[0]; return unreadCard(x.w, f); }
+    return workCard(x.w, x.hint || ''); }).join('');
+}
+function listBar(count, sortKey, viewKey){
+  return `<div class="listbar"><span class="muted">${count}개 작품</span><span class="row" style="gap:6px;flex-wrap:nowrap">
+    <select class="input" data-sortsel="${sortKey}">${SORTS.map(([k,l]) => `<option value="${k}" ${ui[sortKey]===k?'selected':''}>${l}</option>`).join('')}</select>
+    <span class="chip small ${ui[viewKey]==='grid'?'on':''}" data-act="setView" data-key="${viewKey}" data-k="grid">▦</span><span class="chip small ${ui[viewKey]==='list'?'on':''}" data-act="setView" data-key="${viewKey}" data-k="list">☰</span></span></div>`;
+}
+function bindListBar(root, rerender){
+  $$('[data-sortsel]', root).forEach(sel => sel.onchange = () => { ui[sel.dataset.sortsel] = sel.value; lsSet(sel.dataset.sortsel, sel.value); rerender(); });
+}
+
 /* ===== 서재 ===== */
 function renderLibrary(){
   const allPlat = [...new Set(live(data.works).flatMap(w => FMT_KEYS.map(f => w.editions?.[f]?.platform).filter(Boolean)))];
-  let list = live(data.works).filter(w => (!ui.libFormat || w.editions?.[ui.libFormat]) &&
+  const list = live(data.works).filter(w => (!ui.libFormat || w.editions?.[ui.libFormat]) &&
     (!ui.libPlatform || FMT_KEYS.some(f => w.editions?.[f]?.platform === ui.libPlatform && (!ui.libFormat || f === ui.libFormat))));
-  const byTitle = (a,b) => a.title.localeCompare(b.title, 'ko');
-  let items = list.map(w => ({w, badge:''}));
-  const fmts = ui.libFormat ? [ui.libFormat] : FMT_KEYS; const unseen = ui.libFormat ? UNSEEN[ui.libFormat] : '안 본';
-  if(ui.libSort === 'title') items.sort((a,b) => byTitle(a.w,b.w));
-  else if(ui.libSort === 'updated') items.sort((a,b) => b.w.updatedAt - a.w.updatedAt);
-  else if(ui.libSort === 'remain'){
-    items = items.map(x => { const n = nearestEnd(x.w, fmts); return {...x, n, badge: n ? (n.left === Infinity ? watchLabel(n.f, 'reading') : `${n.left}${FORMATS[n.f].unit} 남음`) : ''}; });
-    items.sort((a,b) => (a.n ? a.n.left : 1e9 + 1) - (b.n ? b.n.left : 1e9 + 1) || byTitle(a.w,b.w));
-  } else {
-    items = items.map(x => { const n = workStats(x.w, fmts).unreadOwned; return {...x, n, badge: n ? `${unseen} ${n}${ui.libFormat ? FORMATS[ui.libFormat].unit : ''}` : ''}; });
-    items.sort((a,b) => b.n - a.n || byTitle(a.w,b.w));
-  }
-  const sub = w => FMT_KEYS.filter(f => w.editions?.[f]).map(f => FORMATS[f].label).join('·');
-  const body = ui.libView === 'grid'
-    ? `<div class="grid">${items.map(x => coverTile(x.w, x.badge, sub(x.w))).join('')}</div>`
-    : items.map(x => {
-        if(ui.libSort === 'remain' && x.n) return progressCard(x.w, x.n.f, true);
-        if(ui.libSort === 'unread' && x.n){ const f = ui.libFormat || FMT_KEYS.filter(k => x.w.editions?.[k]).sort((a,b) => editionStats(x.w.editions[b]).unreadOwned - editionStats(x.w.editions[a]).unreadOwned)[0]; return unreadCard(x.w, f); }
-        return workCard(x.w, ui.libSort === 'remain' || ui.libSort === 'unread' ? '' : x.badge); }).join('');
+  const fmts = ui.libFormat ? [ui.libFormat] : FMT_KEYS;
+  const items = arrange(list.map(w => ({w})), ui.libSort, fmts, ui.libFormat);
   $('#view').innerHTML = `<div class="grid2">
       <select class="input" id="libFormat"><option value="">모든 형태</option>${FMT_KEYS.map(f => `<option value="${f}" ${ui.libFormat===f?'selected':''}>${FORMATS[f].label}</option>`).join('')}</select>
       <select class="input" id="libPlatform"><option value="">모든 플랫폼</option>${allPlat.map(p => `<option ${ui.libPlatform===p?'selected':''}>${esc(p)}</option>`).join('')}</select></div>
-    <div class="chips">${[['title','제목순'],['remain','엔딩 가까운 순'],['unread','안 본 소장분 많은 순'],['updated','최근 수정']].map(([k,l]) => `<span class="chip ${ui.libSort===k?'on':''}" data-act="libSort" data-k="${k}">${l}</span>`).join('')}</div>
-    <div class="row" style="justify-content:space-between"><span class="muted">${items.length}개 작품</span>
-      <span class="row" style="gap:4px"><span class="chip small ${ui.libView==='grid'?'on':''}" data-act="libView" data-k="grid">▦ 표지</span><span class="chip small ${ui.libView==='list'?'on':''}" data-act="libView" data-k="list">☰ 목록</span></span></div>
-    ${items.length ? body : '<div class="empty">작품이 없어요</div>'}`;
+    ${listBar(items.length, 'libSort', 'libView')}
+    ${listHTML(items, ui.libSort, ui.libView, ui.libFormat)}`;
   $('#libFormat').onchange = e => { ui.libFormat = e.target.value; renderLibrary(); };
   $('#libPlatform').onchange = e => { ui.libPlatform = e.target.value; renderLibrary(); };
+  bindListBar($('#view'), renderLibrary);
   fillCovers();
 }
 
@@ -738,7 +772,7 @@ function renderDetail(id){
   const main = people.filter(x => !x.sub), subs = people.filter(x => x.sub);
   const tags = (w.tags||[]).map(tagById).filter(t => t && !t.deleted);
   const eds = FMT_KEYS.filter(f => w.editions?.[f]).map(f => {
-    const ed = w.editions[f], s = st.eds[f], fm = FORMATS[f], r = progressOf(s);
+    const ed = w.editions[f], s = st.eds[f], fm = {...FORMATS[f], unit: unitOf(f, ed)}, r = progressOf(s);
     const pct = n => s.total ? Math.min(100, n / s.total * 100) : 0;
     const parts = partsOf(ed); const xs = f === 'drama' ? extrasEntries(ed) : [];
     return `<div class="edbox"><h4><span>${wf.includes(f) ? '<span class="heart">♥</span> ' : ''}${fm.label} <span class="muted">${esc(ed.platform||'')}</span></span>
@@ -759,7 +793,8 @@ function renderDetail(id){
       <div style="min-width:0"><div style="font-size:18px;font-weight:700">${esc(w.title)}</div>
         ${(w.aliases||[]).length ? `<div class="muted">별칭: ${esc(w.aliases.join(', '))}</div>` : ''}
         <div class="chips">${main.map(personChip).join('')}</div>
-        ${wf.length ? `<div class="pills">${wf.map(f => `<span class="pill wish">♥ ${f === 'any' ? '형태 미정' : FORMATS[f].label}</span>`).join('')}</div>` : ''}</div></div>
+        ${wf.length ? `<div class="pills">${wf.map(f => `<span class="pill none">♥ ${f === 'any' ? '형태 미정' : FORMATS[f].label}</span>`).join('')}</div>` : ''}
+        <button class="btn small ${w.cart ? 'primary' : ''}" style="margin-top:8px" data-act="toggleCart" data-id="${esc(w.id)}">${w.cart ? '장바구니에서 빼기' : '장바구니에 담기'}</button></div></div>
     ${subs.length ? `<details class="axis"><summary>조연 성우 ${subs.length}명</summary><div class="chips">${subs.map(personChip).join('')}</div></details>` : ''}
     <div class="chips">${tags.map(t => `<span class="chip small" data-act="searchTag" data-id="${t.id}">${t.axis===GENRE_AXIS?'':'#'}${esc(t.name)}</span>`).join('')}</div>
     ${w.memo ? `<div class="box" style="white-space:pre-wrap">${esc(w.memo)}</div>` : ''}
@@ -815,7 +850,7 @@ function renderEdit(){
   const genres = live(data.tags).filter(t => t.axis === GENRE_AXIS);
   const coverPreview = ui.draftCover?.url ? `<img class="cover" src="${ui.draftCover.url}" alt="">` : (ui.draftCover === 'remove' || !d.hasImg ? `<div class="cover">${esc((d.title||'?').charAt(0))}</div>` : coverEl(d,'cover'));
   const edForms = FMT_KEYS.map(f => {
-    const ed = d.editions[f], fm = FORMATS[f], on = d._enabled[f];
+    const ed = d.editions[f], fm = {...FORMATS[f], unit: unitOf(f, ed)}, on = d._enabled[f];
     const s = editionStats(ed); const hasParts = partsOf(ed).length > 0;
     const bad = [...parseEd(ed.read, ed).bad, ...parseEd(ed.wishRange, ed).bad, ...(ed.holdings||[]).flatMap(h => parseEd(h.range, ed).bad)];
     const ph = hasParts ? (partMode(ed) === 'cont' ? `1부, 2부 ${partsOf(ed)[0]+1}-${partsOf(ed)[0]+3}` : '1부, 2부 1-3') : '1-50';
@@ -823,7 +858,8 @@ function renderEdit(){
       ${on ? `<div class="grid2">
           <div><label class="f">플랫폼</label><select class="input" data-ef="${f}" data-k="platform">${platformOptions(f, ed.platform)}</select></div>
           <div><label class="f">연재</label><select class="input" data-ef="${f}" data-k="serial"><option value="complete" ${ed.serial!=='ongoing'?'selected':''}>완결</option><option value="ongoing" ${ed.serial==='ongoing'?'selected':''}>연재 중</option></select></div>
-          <div><label class="f">총 ${fm.unit} 수</label><input class="input" type="number" min="0" inputmode="numeric" data-ef="${f}" data-k="total" value="${esc(ed.total)}" ${hasParts ? 'readonly' : ''}></div>
+          <div><label class="f">총 ${fm.unit} 수${f === 'drama' ? '' : ' · 세는 단위'}</label><div class="row" style="flex-wrap:nowrap;gap:6px"><input class="input" type="number" min="0" inputmode="numeric" data-ef="${f}" data-k="total" value="${esc(ed.total)}" ${hasParts ? 'readonly' : ''}>
+            ${f === 'drama' ? '' : `<select class="input" data-ef="${f}" data-k="unit" style="width:64px;flex:none"><option ${fm.unit==='화'?'selected':''}>화</option><option ${fm.unit==='권'?'selected':''}>권</option></select>`}</div></div>
           <div><label class="f">감상</label><select class="input" data-ef="${f}" data-k="watch">${Object.entries(WATCH_F[f]).map(([k,l]) => `<option value="${k}" ${ed.watch===k?'selected':''}>${l}</option>`).join('')}</select></div></div>
         ${f === 'drama' ? `<label class="f">부 구성 (각 부의 트랙 수. 예: 10, 12)</label><div class="row" style="flex-wrap:nowrap"><input class="input" id="partsInput" inputmode="numeric" value="${esc(partsOf(ed).join(', '))}" placeholder="비워 두면 부 구분 없음">
           <select class="input" id="partMode" style="width:150px" data-prev="${partMode(ed)}"><option value="reset" ${partMode(ed)==='reset'?'selected':''}>부마다 1부터</option><option value="cont" ${partMode(ed)==='cont'?'selected':''}>번호 이어짐</option></select></div>` : ''}
@@ -896,7 +932,8 @@ function renderEdit(){
       if(ri) ri.placeholder = ph; ri?.previousElementSibling && (ri.previousElementSibling.textContent = `${RANGE_LABEL.drama} (예: ${ph})`);
       $$('.hold-row[data-hf="drama"] [data-hk="range"]').forEach(i => { i.placeholder = ph; });
       sel.dataset.prev = sel.value; readForm(); }
-    if(e.target.closest('.hold-row') || e.target.id === 'partMode') updateEdStats(); });
+    if(e.target.closest('.hold-row') || e.target.id === 'partMode') updateEdStats();
+    if(e.target.dataset.k === 'unit'){ readForm(); rerenderEdit(); } });
 }
 function updateEdStats(){
   readForm();
@@ -1103,19 +1140,21 @@ const A = {
   deleteWork: async () => { if(!confirm('이 작품을 삭제할까요?')) return; const w = workById(ui.draft.id); if(w){ w.deleted = true; w.updatedAt = now(); await save(); } ui.draft = null; closeSheet(); toast('삭제했어요'); },
   homeF: el => { ui.homeF = el.dataset.k; lsSet('homeF', ui.homeF); ui.more_reading = false; renderHome(); },
   statAxis: el => { ui.statAxis = el.dataset.k; lsSet('statAxis', ui.statAxis); ui.more_stat = false; renderHome(); },
-  statTag: el => { ui.q = ''; ui.fTags = [el.dataset.id]; ui.fFormats = ui.homeF ? [ui.homeF] : []; ui.fOwn = ''; ui.fWish = false; ui.tab = 'search'; window.scrollTo(0,0); render(); },
+  statTag: el => { ui.q = ''; ui.fTags = [el.dataset.id]; ui.fFormats = ui.homeF ? [ui.homeF] : []; ui.fOwn = ''; ui.fWish = false; ui.fCart = false; ui.tab = 'search'; window.scrollTo(0,0); render(); },
   fFormat: el => { const f = el.dataset.f; ui.fFormats = ui.fFormats.includes(f) ? ui.fFormats.filter(x => x !== f) : [...ui.fFormats, f]; renderSearch(); },
   fOwn: el => { ui.fOwn = el.dataset.k; renderSearch(); },
   fWish: () => { ui.fWish = !ui.fWish; renderSearch(); },
+  fCart: () => { ui.fCart = !ui.fCart; renderSearch(); },
+  fAdv: () => { ui.fAdvOpen = !ui.fAdvOpen; renderSearch(); },
+  setView: el => { ui[el.dataset.key] = el.dataset.k; lsSet(el.dataset.key, el.dataset.k); el.dataset.key === 'sView' ? renderResults() : renderLibrary(); },
+  toggleCart: async el => { const w = workById(el.dataset.id); w.cart = !w.cart; w.updatedAt = now(); await save(); toast(w.cart ? '장바구니에 담았어요' : '장바구니에서 뺐어요'); renderDetail(w.id); },
   fTagRemove: el => { ui.fTags = ui.fTags.filter(x => x !== el.dataset.id); renderSearch(); },
-  fReset: () => { ui.q = ''; ui.fFormats = []; ui.fOwn = ''; ui.fWish = false; ui.fTags = []; renderSearch(); },
+  fReset: () => { ui.q = ''; ui.fFormats = []; ui.fOwn = ''; ui.fWish = false; ui.fCart = false; ui.fTags = []; renderSearch(); },
   tagPicker: () => renderTagPicker(),
   pickTag: el => { const id = el.dataset.id; ui.fTags = ui.fTags.includes(id) ? ui.fTags.filter(x => x !== id) : [...ui.fTags, id]; el.classList.toggle('on'); },
-  searchFor: el => { ui.q = el.dataset.q; ui.fTags = []; ui.fFormats = []; ui.fOwn = ''; ui.fWish = false; ui.tab = 'search'; closeSheet(); },
+  searchFor: el => { ui.q = el.dataset.q; ui.fTags = []; ui.fFormats = []; ui.fOwn = ''; ui.fWish = false; ui.fCart = false; ui.tab = 'search'; closeSheet(); },
   searchTag: el => { ui.q = ''; ui.fTags = [el.dataset.id]; ui.tab = 'search'; closeSheet(); },
   more: el => { ui['more_'+el.dataset.k] = !ui['more_'+el.dataset.k]; renderHome(); },
-  libView: el => { ui.libView = el.dataset.k; renderLibrary(); },
-  libSort: el => { ui.libSort = el.dataset.k; renderLibrary(); },
   plusOne: async el => {
     const w = workById(el.dataset.id), f = el.dataset.f, ed = w.editions[f];
     const s = editionStats(ed); const next = s.maxRead + 1;
@@ -1124,7 +1163,7 @@ const A = {
     if(ed.watch === 'none') ed.watch = 'reading';
     if(s.total && s.read.size >= s.total) ed.watch = 'done';
     w.updatedAt = now(); await save();
-    toast(`${FORMATS[f].label} ${formatEd(new Set([next]), ed)}${FORMATS[f].unit} ${VERB[f]}`);
+    toast(`${FORMATS[f].label} ${formatEd(new Set([next]), ed)}${unitOf(f, ed)} ${VERB[f]}`);
     if(el.dataset.from) render(); else renderDetail(w.id);
   },
   wishToggle: el => { const d = ui.draft, f = el.dataset.f; d.wishF = d.wishF.includes(f) ? d.wishF.filter(x => x !== f) : [...d.wishF, f];
